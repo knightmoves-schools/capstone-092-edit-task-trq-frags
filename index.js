@@ -20,7 +20,7 @@ function drawCard(index, task){
         <div class="task-menu">
             <div class="menu-bar  ${task.status}">...</div>
             <ul class="task-menu-items">
-                <li><a id="edit-task-${index}">Edit</a></li>
+                <li><a id="edit-task-${index}" onClick="editTask(${index}); return false;">Edit</a></li>
                 <li><a id="delete-task-${index}" onClick="deleteTask(${index}); return false;">Delete</a></li>
             </ul>
         </div>
@@ -72,20 +72,69 @@ function drawAllCards(){
 }
 
 function createTask(){
-    let description = document.getElementById('task-description').value;
-    let status = document.getElementById('task-status').value;
+    let taskId = document.getElementById('task-id');
     
-    let task = new Task(description, status);
-    
-    tasks.push(task);
-    
-    drawAllCards();
+    if(taskId && taskId.value !== ''){
+        updateTask();
+    } else {
+        let description = document.getElementById('task-description').value;
+        let status = document.getElementById('task-status').value;
+        
+        let task = new Task(description, status);
+        
+        tasks.push(task);
+        
+        drawAllCards();
+    }
 }
 
 function deleteTask(id){
     tasks.splice(id, 1);
     
     drawAllCards();
+}
+
+function editTask(id){
+    let task = tasks[id];
+    
+    document.getElementById('task-description').value = task.description;
+    document.getElementById('task-status').value = task.status;
+    
+    let taskIdField = document.getElementById('task-id');
+    if(!taskIdField){
+        let form = document.getElementById('task-form');
+        taskIdField = document.createElement('input');
+        taskIdField.type = 'hidden';
+        taskIdField.id = 'task-id';
+        form.appendChild(taskIdField);
+    }
+    taskIdField.value = id;
+    
+    document.getElementById('add-task').textContent = 'Update';
+}
+
+function updateTask(){
+    let id = document.getElementById('task-id').value;
+    let description = document.getElementById('task-description').value;
+    let status = document.getElementById('task-status').value;
+    
+    tasks[id].description = description;
+    tasks[id].status = status;
+    
+    resetForm();
+    drawAllCards();
+}
+
+function resetForm(){
+    document.getElementById('task-description').value = '';
+    document.getElementById('task-status').value = 'todo';
+    
+    let taskIdField = document.getElementById('task-id');
+    if(taskIdField){
+        taskIdField.value = '';
+    }
+    
+    document.getElementById('add-task').textContent = 'Add';
 }
 
 drawAllCards();
