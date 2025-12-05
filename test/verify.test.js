@@ -28,7 +28,7 @@ afterAll(() => {
 });
 
 beforeEach(async () => {
-  browser = await puppeteer.launch();
+  browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
   page = await browser.newPage();
   await page.goto("http://localhost:3000/index.html");
 });
@@ -56,6 +56,10 @@ describe('the index.js file', () => {
   });
 
   it('should populate a new, hidden form field with the task id', async function() {
+    await page.evaluate(() => {
+      document.getElementById('edit-task-0').click();
+    });
+    
     const type = await page.evaluate(() => {
       let id = document.getElementById('task-id');
       return id.getAttribute('type')
